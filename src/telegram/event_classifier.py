@@ -1,7 +1,7 @@
 """
 Project Event Classifier and Alert Formatter for Project Guardian AI.
 Analyzes GitHub push, pull_request, and workflow_run events deterministically.
-Filters routine noise and formats CRITICAL and IMPORTANT alerts for Telegram.
+Filters routine noise and formats CRITICAL and IMPORTANT alerts for Telegram with Thai localization.
 """
 from __future__ import annotations
 from dataclasses import dataclass
@@ -56,13 +56,13 @@ class EventClassifier:
                 is_main = branch == monitored_branch
                 severity = "CRITICAL" if is_main else "IMPORTANT"
                 summary = (
-                    f"Workflow '{name}' FAILED on branch '{branch}' (commit {commit_sha}).\n"
-                    f"Commit Message: {truncate_text(first_line_msg, 100)}"
+                    f"เวิร์กโฟลว์ '{name}' ล้มเหลว (FAILED) บนบรันช์ '{branch}' (คอมมิต {commit_sha})\n"
+                    f"ข้อความคอมมิต: {truncate_text(first_line_msg, 100)}"
                 )
                 return EventClassification(
                     severity=severity,
                     should_alert=True,
-                    title=f"🚨 CI FAILURE: {repo_name}",
+                    title=f"🚨 CI ล้มเหลว: {repo_name}",
                     summary=summary,
                     repository=repo_name,
                     details={"workflow_name": name, "branch": branch, "commit": commit_sha, "conclusion": conclusion},
@@ -71,8 +71,8 @@ class EventClassifier:
                 return EventClassification(
                     severity="INFO",
                     should_alert=False,
-                    title=f"✅ CI SUCCESS: {repo_name}",
-                    summary=f"Workflow '{name}' succeeded on branch '{branch}'.",
+                    title=f"✅ CI สำเร็จ: {repo_name}",
+                    summary=f"เวิร์กโฟลว์ '{name}' ทำงานสำเร็จเรียบร้อยบนบรันช์ '{branch}'",
                     repository=repo_name,
                     details={"workflow_name": name, "branch": branch, "conclusion": conclusion},
                 )
@@ -86,11 +86,12 @@ class EventClassifier:
             is_merged = pr.get("merged", False)
 
             if action in ("opened", "reopened"):
+                action_thai = "เปิดใหม่" if action == "opened" else "เปิดซ้ำ"
                 return EventClassification(
                     severity="IMPORTANT",
                     should_alert=True,
-                    title=f"📥 PR #{pr_num} {action.upper()}: {repo_name}",
-                    summary=f"Pull Request #{pr_num} '{pr_title}' opened by @{author}.",
+                    title=f"📥 PR #{pr_num} {action_thai}: {repo_name}",
+                    summary=f"Pull Request #{pr_num} '{pr_title}' ถูก{action_thai}โดย @{author}",
                     repository=repo_name,
                     details={"pr_number": pr_num, "action": action, "author": author},
                 )
@@ -98,8 +99,8 @@ class EventClassifier:
                 return EventClassification(
                     severity="IMPORTANT",
                     should_alert=True,
-                    title=f"🔀 PR #{pr_num} MERGED: {repo_name}",
-                    summary=f"Pull Request #{pr_num} '{pr_title}' merged into base branch.",
+                    title=f"🔀 PR #{pr_num} รวมโค้ดแล้ว (MERGED): {repo_name}",
+                    summary=f"Pull Request #{pr_num} '{pr_title}' ถูกรวมเข้ากับบรันช์หลักเรียบร้อยแล้ว",
                     repository=repo_name,
                     details={"pr_number": pr_num, "action": "merged"},
                 )
@@ -114,8 +115,8 @@ class EventClassifier:
                 return EventClassification(
                     severity="CRITICAL",
                     should_alert=True,
-                    title=f"⚠️ FORCE PUSH: {repo_name}",
-                    summary=f"A force-push was detected on monitored branch '{branch}'.",
+                    title=f"⚠️ มีการบังคับพุช (FORCE PUSH): {repo_name}",
+                    summary=f"ตรวจพบการบังคับพุช (Force-push) บนบรันช์หลักที่ถูกติดตาม '{branch}'",
                     repository=repo_name,
                     details={"branch": branch, "forced": True},
                 )
@@ -124,8 +125,8 @@ class EventClassifier:
             return EventClassification(
                 severity="INFO",
                 should_alert=False,
-                title=f"Push to {branch}",
-                summary=f"{len(commits)} commits pushed to '{branch}'.",
+                title=f"พุชไปยัง {branch}",
+                summary=f"พุชคอมมิตจำนวน {len(commits)} รายการไปยัง '{branch}'",
                 repository=repo_name,
                 details={"branch": branch, "commit_count": len(commits)},
             )
@@ -134,28 +135,28 @@ class EventClassifier:
         return EventClassification(
             severity="INFO",
             should_alert=False,
-            title=f"Event: {event_name}",
-            summary=f"Unhandled event {event_name} on {repo_name}.",
+            title=f"เหตุการณ์: {event_name}",
+            summary=f"เหตุการณ์ที่ไม่จำเป็นต้องแจ้งเตือน {event_name} บน {repo_name}",
             repository=repo_name,
             details={"event_name": event_name},
         )
 
     @classmethod
     def format_telegram_alert(cls, classification: EventClassification) -> str:
-        """Formats the classified event into a readable Telegram alert message."""
+        """Formats the classified event into a readable Telegram alert message in Thai."""
         severity_tag = {
-            "CRITICAL": "🚨 [CRITICAL ALERT]",
-            "IMPORTANT": "🔔 [IMPORTANT EVENT]",
-            "INFO": "ℹ️ [INFO]",
-        }.get(classification.severity, "ℹ️ [EVENT]")
+            "CRITICAL": "🚨 [แจ้งเตือนวิกฤต]",
+            "IMPORTANT": "🔔 [เหตุการณ์สำคัญ]",
+            "INFO": "ℹ️ [ข้อมูลทั่วไป]",
+        }.get(classification.severity, "ℹ️ [เหตุการณ์]")
 
         lines = [
             f"{severity_tag} **{classification.title}**",
-            f"**Repository:** `{classification.repository}`",
+            f"**โปรเจกต์:** `{classification.repository}`",
             "",
             classification.summary,
             "",
             "---",
-            "*Project Guardian AI — Real-time Cloud Monitor*",
+            "*Project Guardian AI — ระบบติดตามสถานะคลาวด์แบบเรียลไทม์*",
         ]
         return "\n".join(lines)

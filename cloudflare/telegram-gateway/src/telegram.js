@@ -11,7 +11,7 @@ export class TelegramClient {
 
     for (let i = 0; i < chunks.length; i++) {
       const chunk = chunks[i];
-      const header = chunks.length > 1 ? `*(Part ${i + 1}/${chunks.length})*\n\n` : "";
+      const header = chunks.length > 1 ? `*(ตอนที่ ${i + 1}/${chunks.length})*\n\n` : "";
       const payload = {
         chat_id: chatId,
         text: `${header}${chunk}`,

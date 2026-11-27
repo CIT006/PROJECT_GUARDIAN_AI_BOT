@@ -69,7 +69,7 @@ export default {
     // 5. Rate limit check
     if (isRateLimited(userId)) {
       const tg = new TelegramClient(env);
-      await tg.sendMessage(chatId, "⚠️ Rate limit exceeded (max 15 messages/minute). Please slow down.");
+      await tg.sendMessage(chatId, "⚠️ คุณส่งข้อความเกินขีดจำกัดความถี่ (สูงสุด 15 ข้อความต่อนาที) กรุณารอสักครู่");
       return new Response(JSON.stringify({ ok: true, status: "rate_limited" }), { status: 200 });
     }
 
@@ -85,35 +85,36 @@ export default {
 
       if (command === "/start") {
         const welcome =
-          `🛡️ **Welcome to Project Guardian AI Gateway!**\n\n` +
-          `You are authenticated as the authorized developer.\n` +
-          `Guardian is running 24/7 in the cloud on Cloudflare Workers & Google Gemini.\n\n` +
-          `**Available Commands:**\n` +
-          `• \`/status\` — View live repository commits, PRs, and CI health\n` +
-          `• \`/next\` — Get AI-prioritized next recommendations\n` +
-          `• \`/recent\` — View recent commits summary\n` +
-          `• \`/reset\` — Clear conversation memory\n` +
-          `• \`/help\` — Usage instructions\n\n` +
-          `Or ask me any programming or project question directly!`;
+          `🛡️ **ยินดีต้อนรับสู่ระบบเกตเวย์ Project Guardian AI!**\n\n` +
+          `คุณได้รับการยืนยันตัวตนในฐานะนักพัฒนาผู้ได้รับอนุญาตเรียบร้อยแล้ว\n` +
+          `ระบบ Guardian กำลังทำงานตลอด 24 ชั่วโมงแบบไร้เซิร์ฟเวอร์บน Cloudflare Workers และ Google Gemini\n\n` +
+          `**คำสั่งที่สามารถใช้งานได้:**\n` +
+          `• \`/status\` — ตรวจสอบสถานะคอมมิตล่าสุด, PR และผลการทดสอบ CI\n` +
+          `• \`/next\` — รับคำแนะนำขั้นตอนต่อไปที่ AI จัดลำดับความสำคัญ\n` +
+          `• \`/recent\` — ดูสรุปการเปลี่ยนแปลงและคอมมิตล่าสุด\n` +
+          `• \`/reset\` — ล้างประวัติการสนทนาเพื่อเริ่มบริบทใหม่\n` +
+          `• \`/help\` — ดูคู่มือการใช้งานและคำแนะนำ\n\n` +
+          `หรือพิมพ์สอบถามข้อสงสัยเกี่ยวกับการเขียนโปรแกรมหรือโปรเจกต์ได้โดยตรงทันที!`;
         await tg.sendMessage(chatId, welcome);
         return new Response(JSON.stringify({ ok: true }), { status: 200 });
       }
 
       if (command === "/help") {
         const help =
-          `📖 **Guardian AI Chatbot Guide:**\n\n` +
-          `• **General Chat:** Ask anything (e.g., *"Explain Docker multi-stage builds"*).\n` +
-          `• **Project Chat:** Ask about your repo (e.g., *"What changed recently?"*, *"Are any tests failing?"*).\n` +
-          `• \`/status\`: Direct project telemetry overview.\n` +
-          `• \`/reset\`: Clears active chat context.\n\n` +
-          `*All interactions are securely verified against your Telegram User ID.*`;
+          `📖 **คู่มือการใช้งาน Guardian AI Chatbot:**\n\n` +
+          `• **การสนทนาทั่วไป:** สอบถามหัวข้อทางเทคนิคได้ทุกเรื่อง (เช่น *"อธิบายหลักการทำ Docker multi-stage build"*)\n` +
+          `• **การสอบถามเกี่ยวกับโปรเจกต์:** ถามถึงโปรเจกต์ที่ติดตามได้ทันที (เช่น *"มีอะไรเปลี่ยนแปลงบ้างช่วงนี้?"*, *"มีการทดสอบใดไม่ผ่านหรือไม่?"*)\n` +
+          `• \`/status\`: สรุปข้อมูลสุขภาพและกิจกรรมของโปรเจกต์\n` +
+          `• \`/next\`: แนะนำงานที่ควรทำเป็นลำดับถัดไป\n` +
+          `• \`/reset\`: ล้างความจำบริบทการสนทนาปัจจุบัน\n\n` +
+          `*ทุกการโต้ตอบได้รับการตรวจสอบความปลอดภัยและจำกัดสิทธิ์เฉพาะรหัสผู้ใช้ Telegram ของคุณเท่านั้น*`;
         await tg.sendMessage(chatId, help);
         return new Response(JSON.stringify({ ok: true }), { status: 200 });
       }
 
       if (command === "/reset") {
         await context.reset();
-        await tg.sendMessage(chatId, "🧹 Conversation context has been reset.");
+        await tg.sendMessage(chatId, "🧹 ล้างบริบทการสนทนาเรียบร้อยแล้ว พร้อมเริ่มการสนทนาใหม่");
         return new Response(JSON.stringify({ ok: true }), { status: 200 });
       }
 
@@ -121,18 +122,18 @@ export default {
         const monitoredRepo = (env.MONITORED_REPOSITORIES || "owner/project-guardian-ai").split(",")[0].trim();
         const summary = await gh.fetchRepoSummary(monitoredRepo);
         if (!summary) {
-          await tg.sendMessage(chatId, `⚠️ Could not fetch GitHub metadata for repository \`${monitoredRepo}\`.`);
+          await tg.sendMessage(chatId, `⚠️ ไม่สามารถดึงข้อมูลเมทาดาตาของคลังโค้ด \`${monitoredRepo}\` จาก GitHub ได้`);
           return new Response(JSON.stringify({ ok: true }), { status: 200 });
         }
 
         const projectContext = gh.formatContextPrompt(summary);
         let prompt = rawText;
         if (command === "/status") {
-          prompt = "Provide a concise summary of the repository health, recent commits, open issues, and CI status.";
+          prompt = "ช่วยสรุปสถานะสุขภาพของคลังโค้ด คอมมิตล่าสุด ประเด็นที่เปิดอยู่ และสถานะการทดสอบ CI อย่างกระชับเป็นภาษาไทย";
         } else if (command === "/recent") {
-          prompt = "Summarize the recent commits and achievements in this repository.";
+          prompt = "ช่วยสรุปคอมมิตล่าสุดและงานที่สำเร็จในคลังโค้ดนี้เป็นภาษาไทย";
         } else if (command === "/next") {
-          prompt = "Based on open issues and recent commits, recommend the prioritized next tasks.";
+          prompt = "วิเคราะห์ประเด็นที่เปิดอยู่และคอมมิตล่าสุด เพื่อแนะนำขั้นตอนการทำงานถัดไปที่ควรทำตามลำดับความสำคัญเป็นภาษาไทย";
         }
 
         const aiReply = await ai.generateChatResponse(prompt, [], projectContext);
@@ -142,8 +143,11 @@ export default {
     }
 
     // 7. Route Natural Language Messages (Conversational AI)
-    // Check if user is asking about the project
-    const projectKeywords = ["project", "commit", "status", "build", "ci", "test", "repo", "issue", "pr", "next", "yesterday", "progress"];
+    // Check if user is asking about the project (English + Thai keywords)
+    const projectKeywords = [
+      "project", "commit", "status", "build", "ci", "test", "repo", "issue", "pr", "next", "yesterday", "progress",
+      "โปรเจกต์", "โครงการ", "สถานะ", "คอมมิต", "ทดสอบ", "ปัญหา", "งานที่เหลือ", "ความคืบหน้า", "ล่าสุด", "บั๊ก", "เวิร์กโฟลว์"
+    ];
     const lowerText = rawText.toLowerCase();
     const isProjectQuery = projectKeywords.some((kw) => lowerText.includes(kw));
 

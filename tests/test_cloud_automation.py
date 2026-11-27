@@ -1,7 +1,7 @@
 """
 Unit tests for Telegram Sender, Event Classifier, and CLI runner.
 Validates message delivery, safe chunking, API error handling, event filtering,
-and daily report orchestration using mocks without external network calls.
+Thai localization, and daily report orchestration using mocks without external network calls.
 """
 import json
 import os
@@ -82,6 +82,21 @@ class TestTelegramSender(unittest.TestCase):
         self.assertEqual(chunks[0], p1)
         self.assertEqual(chunks[1], p2)
 
+    @patch.object(TelegramSender, "send_message")
+    def test_send_report_thai_part_headers(self, mock_send):
+        mock_send.return_value = {"success": True}
+        # p1 is 2500 chars, p2 is 2500 chars. Total 5000 chars -> splits into 2 chunks with SAFE_CHUNK_SIZE=3800
+        p1 = "Part 1 content " + ("A" * 2500)
+        p2 = "Part 2 content " + ("B" * 2500)
+        long_report = f"{p1}\n\n{p2}"
+        results = self.sender.send_report(long_report)
+        self.assertEqual(len(results), 2)
+        # Verify first call includes Thai header
+        first_call_text = mock_send.call_args_list[0][1]["text"]
+        self.assertIn("*(ตอนที่ 1 จาก 2)*", first_call_text)
+        second_call_text = mock_send.call_args_list[1][1]["text"]
+        self.assertIn("*(ตอนที่ 2 จาก 2)*", second_call_text)
+
 
 class TestEventClassifier(unittest.TestCase):
     def test_workflow_run_failure_classification(self):
@@ -98,7 +113,12 @@ class TestEventClassifier(unittest.TestCase):
         res = EventClassifier.classify_event("workflow_run", payload, monitored_branch="main")
         self.assertEqual(res.severity, "CRITICAL")
         self.assertTrue(res.should_alert)
-        self.assertIn("CI FAILURE", res.title)
+        self.assertIn("CI ล้มเหลว", res.title)
+        self.assertIn("เวิร์กโฟลว์ 'CI Tests' ล้มเหลว", res.summary)
+
+        alert_msg = EventClassifier.format_telegram_alert(res)
+        self.assertIn("🚨 [แจ้งเตือนวิกฤต]", alert_msg)
+        self.assertIn("**โปรเจกต์:** `owner/repo`", alert_msg)
 
     def test_workflow_run_success_filtered(self):
         payload = {
@@ -126,7 +146,10 @@ class TestEventClassifier(unittest.TestCase):
         res = EventClassifier.classify_event("pull_request", payload)
         self.assertEqual(res.severity, "IMPORTANT")
         self.assertTrue(res.should_alert)
-        self.assertIn("PR #12 OPENED", res.title)
+        self.assertIn("PR #12 เปิดใหม่", res.title)
+
+        alert_msg = EventClassifier.format_telegram_alert(res)
+        self.assertIn("🔔 [เหตุการณ์สำคัญ]", alert_msg)
 
     def test_normal_push_filtered_as_info(self):
         payload = {
@@ -149,6 +172,7 @@ class TestEventClassifier(unittest.TestCase):
         res = EventClassifier.classify_event("push", payload, monitored_branch="main")
         self.assertEqual(res.severity, "CRITICAL")
         self.assertTrue(res.should_alert)
+        self.assertIn("มีการบังคับพุช", res.title)
 
 
 class TestCLIRunner(unittest.TestCase):
@@ -179,9 +203,9 @@ class TestCLIRunner(unittest.TestCase):
             sanitization_applied=True,
         )
         mock_analyze.return_value = ProjectAnalysisResult(
-            summary="All clear",
+            summary="สถานะเรียบร้อยดี",
             project_health="HEALTHY",
-            health_explanation="Active commits",
+            health_explanation="มีการส่งคอมมิตใหม่อย่างสม่ำเสมอ",
         )
         mock_send.return_value = [{"success": True}]
 

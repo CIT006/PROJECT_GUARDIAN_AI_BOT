@@ -108,7 +108,7 @@ class TelegramSender:
 
         total_parts = len(chunks)
         for idx, chunk in enumerate(chunks):
-            header = f"*(Part {idx + 1} of {total_parts})*\n\n" if total_parts > 1 else ""
+            header = f"*(ตอนที่ {idx + 1} จาก {total_parts})*\n\n" if total_parts > 1 else ""
             msg_to_send = f"{header}{chunk}"
 
             res = self.send_message(
