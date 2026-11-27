@@ -21,6 +21,8 @@
 
 - [Architecture & Phase 0 Audit](phase_0_cloud_architecture_audit.md)
 - [Phase 1 Foundation Report](phase_1_foundation_report.md)
+- [Phase 1.1 Provider & Security Review](phase_1_1_provider_security_review.md)
+- [Phase 2 Metadata Collector Report](phase_2_metadata_collector_report.md)
 - [Directory Structure](#directory-structure)
 - [Step-by-Step Setup Guide](#step-by-step-setup-guide)
 
@@ -33,8 +35,9 @@ PROJECT_GUARDIAN_AI/
 ├── .github/
 │   └── workflows/             # Cloud automation & scheduled report triggers
 ├── src/
-│   ├── ai/                    # Pluggable AI provider adapters (Gemini, Groq)
-│   ├── collectors/            # GitHub API metadata extractor & data sanitizer
+│   ├── ai/                    # Pluggable AI provider adapters (Gemini)
+│   ├── collectors/            # Read-only GitHub API metadata extractor
+│   ├── security/              # Security sanitizer & credential scrubber
 │   ├── reports/               # Daily progress report generation & formatting
 │   └── telegram/              # Telegram command router & message dispatcher
 ├── tests/                     # Unit & integration tests
@@ -43,6 +46,8 @@ PROJECT_GUARDIAN_AI/
 ├── .gitignore                 # Excludes all secrets, caches, and virtual envs
 ├── phase_0_cloud_architecture_audit.md
 ├── phase_1_foundation_report.md
+├── phase_1_1_provider_security_review.md
+├── phase_2_metadata_collector_report.md
 └── README.md
 ```
 
