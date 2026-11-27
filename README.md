@@ -24,6 +24,8 @@
 - [Phase 1.1 Provider & Security Review](phase_1_1_provider_security_review.md)
 - [Phase 2 Metadata Collector Report](phase_2_metadata_collector_report.md)
 - [Phase 3 AI Synthesis Report](phase_3_ai_synthesis_report.md)
+- [Phase 4 Cloud Automation Report](phase_4_cloud_automation_report.md)
+- [Phase 4 GitHub Actions Setup Guide](phase_4_github_actions_setup.md)
 - [Directory Structure](#directory-structure)
 - [Step-by-Step Setup Guide](#step-by-step-setup-guide)
 

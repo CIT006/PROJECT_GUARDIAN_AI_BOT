@@ -1,0 +1,49 @@
+name: Project Event & CI Monitor
+
+on:
+  workflow_run:
+    workflows: ['*']
+    types: [completed]
+  pull_request:
+    types: [opened, reopened, closed]
+  push:
+    branches:
+      - main
+
+# Minimal read permissions
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+
+jobs:
+  monitor-event:
+    # Avoid infinite loop: do not monitor Guardian AI's own notification workflows
+    if: github.event.workflow_run.name != 'Project Event & CI Monitor' && github.event.workflow_run.name != 'Daily Project Status Report'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Evaluate Event & Dispatch Alert
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_ALLOWED_USER_ID: ${{ secrets.TELEGRAM_ALLOWED_USER_ID || secrets.TELEGRAM_CHAT_ID }}
+          GITHUB_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+        run: |
+          python -m src.cli event-monitor \
+            --event-name "${{ github.event_name }}" \
+            --event-path "${{ github.event_path }}"
