@@ -23,6 +23,7 @@
 - [Phase 1 Foundation Report](phase_1_foundation_report.md)
 - [Phase 1.1 Provider & Security Review](phase_1_1_provider_security_review.md)
 - [Phase 2 Metadata Collector Report](phase_2_metadata_collector_report.md)
+- [Phase 3 AI Synthesis Report](phase_3_ai_synthesis_report.md)
 - [Directory Structure](#directory-structure)
 - [Step-by-Step Setup Guide](#step-by-step-setup-guide)
 
