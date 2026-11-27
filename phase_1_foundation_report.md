@@ -124,7 +124,13 @@ flowchart LR
 3. Choose **Private**.
 4. Leave all initialization options (README, .gitignore, license) unchecked.
 
-### Step 5: Setup Your Local `.env` File
+### Step 5: (For Phase 5 Gateway) Setup Free Cloudflare Account
+*Note: This is completely free and only needed for the 24/7 interactive webhook in Phase 5.*
+1. Go to [Cloudflare Dashboard](https://dash.cloudflare.com/sign-up).
+2. Sign up with your email (no credit card required on standard free tier).
+3. Cloudflare Workers provides 100,000 free requests per day, which will host our serverless Telegram webhook so your assistant responds even when your computer is off.
+
+### Step 6: Setup Your Local `.env` File
 In your local command line or file explorer inside `E:\PROJECT_GUARDIAN_AI`:
 1. Copy `.env.example` to `.env`:
    ```powershell
