@@ -28,6 +28,10 @@
 - [Phase 4 GitHub Actions Setup Guide](phase_4_github_actions_setup.md)
 - [Phase 5 Telegram Gateway Report](phase_5_telegram_gateway_report.md)
 - [Phase 5 Cloudflare Telegram Setup Guide](phase_5_cloudflare_telegram_setup.md)
+- [Phase 6 Final System Audit Report](phase_6_final_system_audit_report.md)
+- [Phase 6 Live Verification Checklist](phase_6_live_verification_checklist.md)
+- [Phase 6 System Operations Manual](phase_6_operations_manual.md)
+- [Phase 6 Final Handover Summary](phase_6_final_handover.md)
 - [Directory Structure](#directory-structure)
 - [Step-by-Step Setup Guide](#step-by-step-setup-guide)
 
