@@ -1,0 +1,84 @@
+import { sanitizeText, truncateText } from "./security.js";
+
+export class GitHubClient {
+  constructor(env) {
+    this.env = env;
+    this.apiBase = "https://api.github.com";
+  }
+
+  getHeaders() {
+    const headers = {
+      Accept: "application/vnd.github.v3+json",
+      "User-Agent": "ProjectGuardianAI-Worker/1.0",
+    };
+    if (this.env.GITHUB_TOKEN) {
+      headers["Authorization"] = `token ${this.env.GITHUB_TOKEN.trim()}`;
+    }
+    return headers;
+  }
+
+  async fetchRepoSummary(ownerRepo) {
+    try {
+      const repoResp = await fetch(`${this.apiBase}/repos/${ownerRepo}`, {
+        headers: this.getHeaders(),
+      });
+      if (!repoResp.ok) return null;
+      const repoData = await repoResp.json();
+
+      const commitsResp = await fetch(`${this.apiBase}/repos/${ownerRepo}/commits?per_page=5`, {
+        headers: this.getHeaders(),
+      });
+      const commitsData = commitsResp.ok ? await commitsResp.json() : [];
+      const commits = (Array.isArray(commitsData) ? commitsData : []).map((c) => {
+        const sha = (c.sha || "").slice(0, 7);
+        const msg = (c.commit?.message || "").split("\n")[0];
+        const author = c.commit?.author?.name || "Unknown";
+        return `[${sha}] ${author}: ${truncateText(sanitizeText(msg), 120)}`;
+      });
+
+      const issuesResp = await fetch(`${this.apiBase}/repos/${ownerRepo}/issues?state=open&per_page=5`, {
+        headers: this.getHeaders(),
+      });
+      const issuesData = issuesResp.ok ? await issuesResp.json() : [];
+      const issues = (Array.isArray(issuesData) ? issuesData : []).map((i) => {
+        const isPR = "pull_request" in i ? "(PR)" : "(Issue)";
+        return `#${i.number} ${isPR}: ${truncateText(sanitizeText(i.title || ""), 100)}`;
+      });
+
+      const runsResp = await fetch(`${this.apiBase}/repos/${ownerRepo}/actions/runs?per_page=3`, {
+        headers: this.getHeaders(),
+      });
+      const runsData = runsResp.ok ? await runsResp.json() : { workflow_runs: [] };
+      const workflows = ((runsData.workflow_runs) || []).map((w) => {
+        return `Workflow '${w.name}' (${w.head_branch}): status=${w.status}, conclusion=${w.conclusion || "running"}`;
+      });
+
+      return {
+        name: ownerRepo,
+        description: sanitizeText(repoData.description || "No description"),
+        defaultBranch: repoData.default_branch || "main",
+        recentCommits: commits,
+        openIssues: issues,
+        recentWorkflows: workflows,
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  formatContextPrompt(summary) {
+    return (
+      `<project_metadata>\n` +
+      `Repository: ${summary.name}\n` +
+      `Description: ${summary.description}\n` +
+      `Default Branch: ${summary.defaultBranch}\n\n` +
+      `Recent Commits:\n` +
+      summary.recentCommits.map((c) => `- ${c}`).join("\n") +
+      `\n\nOpen Issues & PRs:\n` +
+      (summary.openIssues.length ? summary.openIssues.map((i) => `- ${i}`).join("\n") : "- None") +
+      `\n\nRecent CI Workflows:\n` +
+      (summary.recentWorkflows.length ? summary.recentWorkflows.map((w) => `- ${w}`).join("\n") : "- None configured") +
+      `\n</project_metadata>`
+    );
+  }
+}

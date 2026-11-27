@@ -1,0 +1,10 @@
+{
+  "name": "guardian-telegram-gateway",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Interactive 24/7 Telegram AI Gateway on Cloudflare Workers for Project Guardian AI",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}

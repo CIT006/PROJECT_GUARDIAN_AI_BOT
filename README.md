@@ -26,6 +26,8 @@
 - [Phase 3 AI Synthesis Report](phase_3_ai_synthesis_report.md)
 - [Phase 4 Cloud Automation Report](phase_4_cloud_automation_report.md)
 - [Phase 4 GitHub Actions Setup Guide](phase_4_github_actions_setup.md)
+- [Phase 5 Telegram Gateway Report](phase_5_telegram_gateway_report.md)
+- [Phase 5 Cloudflare Telegram Setup Guide](phase_5_cloudflare_telegram_setup.md)
 - [Directory Structure](#directory-structure)
 - [Step-by-Step Setup Guide](#step-by-step-setup-guide)
 
